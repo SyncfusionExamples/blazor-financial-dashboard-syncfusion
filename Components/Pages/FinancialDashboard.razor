@@ -182,9 +182,11 @@
                 </HeaderTemplate>
                 <ContentTemplate>
                     <div style="padding: 15px;">
-                        <SfGrid @ref="gridRef" DataSource="@filteredTransactions" AllowPaging="true" AllowSorting="true" 
+                        <SfGrid ID="transactionGrid" @ref="gridRef" DataSource="@filteredTransactions" AllowPaging="true" AllowSorting="true"
                                AllowFiltering="true" AllowExcelExport="true" AllowPdfExport="true" 
-                               Height="400px" ShowColumnChooser="true">
+                               Height="400px" ShowColumnChooser="true"
+                               Toolbar="@(new List<string> { "ExcelExport", "PdfExport" })">
+                            <GridEvents TValue="FinancialData" OnToolbarClick="ToolbarClickHandler" />
                             <GridPageSettings PageSize="15" />
                             <GridFilterSettings Type="Syncfusion.Blazor.Grids.FilterType.Excel" />
                             <GridSelectionSettings Mode="Syncfusion.Blazor.Grids.SelectionMode.Row" Type="Syncfusion.Blazor.Grids.SelectionType.Multiple" />
@@ -295,6 +297,29 @@
                 Amount = g.Sum(x => x.Amount)
             })
             .ToList();
+    }
+
+    private async Task ToolbarClickHandler(Syncfusion.Blazor.Navigations.ClickEventArgs args)
+    {
+        if (args.Item.Id != "transactionGrid_excelexport" &&
+            args.Item.Id != "transactionGrid_pdfexport")
+        {
+            return;
+        }
+
+        if (gridRef is null)
+        {
+            throw new InvalidOperationException("The transaction grid is not initialized.");
+        }
+
+        if (args.Item.Id == "transactionGrid_excelexport")
+        {
+            await gridRef.ExportToExcelAsync();
+        }
+        else
+        {
+            await gridRef.ExportToPdfAsync();
+        }
     }
 
 
